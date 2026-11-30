@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inter-Class School Badminton Tournament</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Top Navigation -->
+  <header class="bg-slate-900/90 border-b border-slate-800 sticky top-0 z-30 backdrop-blur">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold">
+          BDM
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white">
+            Inter-Class Badminton Championship
+          </h1>
+          <p class="text-xs text-slate-400 hidden sm:block">Live Knockout Fixtures &amp; Player Portal</p>
+        </div>
+      </div>
+
+      <nav class="flex items-center gap-2 sm:gap-4 text-sm">
+        <a href="#matches-section" class="text-slate-300 hover:text-emerald-400 transition px-2 py-1">Matches</a>
+        <a href="#register-section" class="text-slate-300 hover:text-emerald-400 transition px-2 py-1">Register</a>
+        <a href="#teams-section" class="text-slate-300 hover:text-emerald-400 transition px-2 py-1">Teams</a>
+        <a href="#inquiry-section" class="text-slate-300 hover:text-emerald-400 transition px-2 py-1">Help Desk</a>
+        <a href="/admin.html" class="ml-1 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition">
+          Admin
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-12">
+
+    <!-- Dynamic Champion Banner (Hidden unless FINAL is finished) -->
+    <section id="champion-banner" class="hidden rounded-2xl bg-gradient-to-r from-amber-500/20 via-yellow-500/15 to-emerald-500/20 border border-amber-400/40 p-6 text-center shadow-lg">
+      <p class="text-xs uppercase tracking-widest text-amber-300 font-semibold">Tournament Champions</p>
+      <h2 id="champion-team-name" class="text-2xl sm:text-3xl font-extrabold text-white mt-1"></h2>
+      <p id="champion-team-class" class="text-sm text-amber-200/90 mt-1"></p>
+    </section>
+
+    <!-- Live Overview Stats (Populated via GET /api/overview) -->
+    <section id="overview-stats" class="grid grid-cols-2 lg:grid-cols-4 gap-4"></section>
+
+    <!-- Section 1: Live Match Boxes & Bracket Feed -->
+    <section id="matches-section" class="space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 border-b border-slate-800 pb-4">
+        <div>
+          <h2 class="text-xl font-bold text-white">Live Tournament Fixtures &amp; Results</h2>
+          <p class="text-sm text-slate-400">Real-time knockout matchups, scores, and stage progression</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <select id="round-filter" class="bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-slate-200 focus:outline-none focus:border-emerald-500">
+            <option value="ALL">All Rounds</option>
+          </select>
+          <button id="refresh-public-btn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm text-slate-200 transition">
+            Refresh
+          </button>
+        </div>
+      </div>
+
+      <div id="matches-container" class="space-y-8"></div>
+    </section>
+
+    <!-- Section 2: Student Registration & Status Verification -->
+    <section id="register-section" class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4">
+      <!-- Registration Form -->
+      <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-sm">
+        <h2 class="text-xl font-bold text-white">Student Tournament Registration</h2>
+        <p class="text-sm text-slate-400 mt-1">
+          Register individually. Same-class doubles teams are paired automatically by the tournament engine.
+        </p>
+
+        <form id="registration-form" class="mt-6 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="reg-name" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+                Full Name
+              </label>
+              <input id="reg-name" name="name" type="text" required placeholder="Enter student full name"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            </div>
+
+            <div>
+              <label for="reg-class" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+                Class
+              </label>
+              <input id="reg-class" name="class_name" type="text" list="dynamic-classes-list" required placeholder="e.g. Class 9 or Grade 10-A"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+              <datalist id="dynamic-classes-list"></datalist>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="reg-roll" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+                Class Roll Number
+              </label>
+              <input id="reg-roll" name="roll" type="text" required placeholder="Enter roll number"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            </div>
+
+            <div>
+              <label for="reg-mobile" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+                Mobile Number
+              </label>
+              <input id="reg-mobile" name="mobile" type="tel" required placeholder="Enter contact mobile"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <button type="submit"
+            class="w-full sm:w-auto px-6 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition shadow">
+            Submit Registration
+          </button>
+        </form>
+
+        <!-- Dynamic Registration Receipt / Feedback -->
+        <div id="registration-feedback" class="hidden mt-5"></div>
+      </div>
+
+      <!-- Registration & Team Assignment Lookup -->
+      <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between">
+        <div>
+          <h3 class="text-lg font-bold text-white">Check Registration &amp; Team Assignment</h3>
+          <p class="text-sm text-slate-400 mt-1">
+            Search by your generated Student ID, Name, or Roll Number to view your paired team.
+          </p>
+
+          <form id="student-lookup-form" class="mt-5 flex gap-2">
+            <input id="lookup-query" type="text" required placeholder="Student ID, Name, or Roll..."
+              class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            <button type="submit"
+              class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-white transition">
+              Search
+            </button>
+          </form>
+
+          <div id="student-lookup-results" class="mt-4 space-y-2.5"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Section 3: Active Teams Directory -->
+    <section id="teams-section" class="space-y-4 pt-4">
+      <div class="border-b border-slate-800 pb-3">
+        <h2 class="text-xl font-bold text-white">Official Active Teams</h2>
+        <p class="text-sm text-slate-400">Dynamically paired doubles rosters competing in the tournament</p>
+      </div>
+      <div id="teams-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+    </section>
+
+    <!-- Section 4: Student Help Desk & Inquiry System -->
+    <section id="inquiry-section" class="grid grid-cols-1 lg:grid-cols-12 gap-8 pt-4">
+      <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <h2 class="text-xl font-bold text-white">Submit Correction / Support Inquiry</h2>
+        <p class="text-sm text-slate-400 mt-1">
+          Spotted a typo in your registration or have a tournament question? Notify the organizers.
+        </p>
+
+        <form id="inquiry-form" class="mt-5 space-y-4">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="inq-ref" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+                Student ID or Name &amp; Roll
+              </label>
+              <input id="inq-ref" type="text" required placeholder="e.g. BDM-2026-0001"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            </div>
+            <div>
+              <label for="inq-mobile" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+                Mobile Number
+              </label>
+              <input id="inq-mobile" type="tel" required placeholder="Registered mobile"
+                class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+            </div>
+          </div>
+
+          <div>
+            <label for="inq-desc" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+              Issue Description
+            </label>
+            <textarea id="inq-desc" rows="3" required placeholder="Describe the correction or question..."
+              class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500"></textarea>
+          </div>
+
+          <button type="submit"
+            class="px-5 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-semibold text-sm transition">
+            Submit Inquiry
+          </button>
+        </form>
+
+        <div id="inquiry-feedback" class="hidden mt-4"></div>
+      </div>
+
+      <div class="lg:col-span-6 bg-slate-900 border border-slate-800 rounded-2xl p-6">
+        <h3 class="text-lg font-bold text-white">Track Inquiry Status</h3>
+        <p class="text-sm text-slate-400 mt-1">
+          Enter your Student Reference or Mobile Number to see admin responses.
+        </p>
+
+        <form id="inquiry-track-form" class="mt-5 flex gap-2">
+          <input id="inquiry-track-ref" type="text" required placeholder="Student Reference or Mobile..."
+            class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
+          <button type="submit"
+            class="px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-white transition">
+            Track
+          </button>
+        </form>
+
+        <div id="inquiry-track-results" class="mt-4 space-y-3"></div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="border-t border-slate-800 py-6 text-center text-xs text-slate-500">
+    Inter-Class School Badminton Tournament Management System &bull; Live Database-Driven Platform
+  </footer>
+
+  <script src="/app.js"></script>
+</body>
+</html>

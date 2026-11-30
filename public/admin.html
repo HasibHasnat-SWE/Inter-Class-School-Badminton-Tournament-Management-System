@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tournament Admin Command Center</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col font-sans antialiased">
+
+  <!-- Header -->
+  <header class="bg-slate-900 border-b border-slate-800 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <a href="/" class="w-9 h-9 rounded-lg bg-emerald-500/20 border border-emerald-500/40 flex items-center justify-center text-emerald-400 font-bold">
+          BDM
+        </a>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold text-white">Tournament Admin Command Center</h1>
+          <p id="admin-session-label" class="text-xs text-slate-400">Authentication Required</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <a href="/" class="text-xs sm:text-sm text-slate-300 hover:text-emerald-400 transition">Public Portal</a>
+        <button id="admin-logout-btn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-semibold text-rose-300 transition">
+          Logout
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+
+    <!-- Login View -->
+    <section id="login-view" class="max-w-md mx-auto mt-10 bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl">
+      <h2 class="text-xl font-bold text-white">Administrator Sign In</h2>
+      <p class="text-sm text-slate-400 mt-1">Sign in with database-verified tournament admin credentials.</p>
+
+      <form id="admin-login-form" class="mt-6 space-y-4">
+        <div>
+          <label for="login-username" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+            Username
+          </label>
+          <input id="login-username" type="text" required autocomplete="username"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-medium uppercase tracking-wider text-slate-400 mb-1.5">
+            Password
+          </label>
+          <input id="login-password" type="password" required autocomplete="current-password"
+            class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2.5 text-sm text-white focus:outline-none focus:border-emerald-500" />
+        </div>
+
+        <button type="submit"
+          class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-sm transition">
+          Authenticate
+        </button>
+      </form>
+
+      <div id="login-error" class="hidden mt-4 p-3 rounded-lg bg-rose-500/15 border border-rose-500/40 text-xs text-rose-300"></div>
+    </section>
+
+    <!-- Authenticated Dashboard View -->
+    <section id="dashboard-view" class="hidden space-y-8">
+
+      <!-- Global Action Toast Banner -->
+      <div id="admin-toast" class="hidden p-4 rounded-xl text-sm font-medium"></div>
+
+      <!-- 3.2, 3.3 & 3.4 Automation & Live Parity Engine Panel -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+          <div>
+            <h2 class="text-lg font-bold text-white">Bracket Parity &amp; Algorithmic Engine</h2>
+            <p id="parity-status-text" class="text-sm text-slate-300 mt-1"></p>
+            <p id="round-progression-text" class="text-xs text-slate-400 mt-1"></p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-3">
+            <button id="btn-generate-teams" type="button"
+              class="px-4 py-2.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-semibold transition">
+              Auto-Pair Same-Class Teams
+            </button>
+
+            <button id="btn-generate-knockout" type="button" disabled
+              class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold transition">
+              Generate Knockout Matches
+            </button>
+
+            <button id="btn-generate-next-round" type="button" disabled
+              class="px-4 py-2.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs sm:text-sm font-semibold transition">
+              Generate Next Round
+            </button>
+          </div>
+        </div>
+
+        <div id="admin-kpi-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-4 pt-2 border-t border-slate-800"></div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+        <button data-tab="tab-teams" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-emerald-600 text-white">
+          Teams &amp; Unpaired Pool
+        </button>
+        <button data-tab="tab-matches" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800">
+          Match Scoring &amp; Fixtures
+        </button>
+        <button data-tab="tab-students" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800">
+          Student Records Editor
+        </button>
+        <button data-tab="tab-inquiries" class="admin-tab-btn px-4 py-2 rounded-lg text-sm font-semibold bg-slate-900 text-slate-300 hover:bg-slate-800">
+          Inquiries Queue
+        </button>
+      </div>
+
+      <!-- TAB 1: Teams & Unpaired Pool -->
+      <div id="tab-teams" class="admin-tab-panel space-y-8">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Manual Pair / Wildcard Team Builder -->
+          <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-base font-bold text-white">Add Team (Manual Pair / Wildcard)</h3>
+            <p class="text-xs text-slate-400">
+              Pair any 2 unpaired students or insert a wildcard team to balance even bracket parity.
+            </p>
+
+            <div class="flex gap-2">
+              <button id="mode-pair-btn" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-emerald-600 text-white">
+                Pair Unpaired Students
+              </button>
+              <button id="mode-wildcard-btn" type="button" class="flex-1 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 text-slate-300">
+                Wildcard Entry
+              </button>
+            </div>
+
+            <!-- Pair 2 Unpaired Students Form -->
+            <form id="manual-pair-form" class="space-y-3">
+              <div>
+                <label for="pair-player1" class="block text-xs text-slate-400 mb-1">Player 1 (Unpaired)</label>
+                <select id="pair-player1" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"></select>
+              </div>
+              <div>
+                <label for="pair-player2" class="block text-xs text-slate-400 mb-1">Player 2 (Unpaired)</label>
+                <select id="pair-player2" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"></select>
+              </div>
+              <div>
+                <label for="pair-team-name" class="block text-xs text-slate-400 mb-1">Team Name (Leave blank to auto-generate)</label>
+                <input id="pair-team-name" type="text" placeholder="Optional custom team name"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+              </div>
+              <button type="submit" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">
+                Create Paired Team
+              </button>
+            </form>
+
+            <!-- Wildcard Entry Form -->
+            <form id="wildcard-team-form" class="hidden space-y-3">
+              <div>
+                <label for="wc-class" class="block text-xs text-slate-400 mb-1">Class Name</label>
+                <input id="wc-class" type="text" required placeholder="e.g. Class 10"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label for="wc-existing-p1" class="block text-xs text-slate-400 mb-1">Optional Unpaired Student as Player 1</label>
+                <select id="wc-existing-p1" class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"></select>
+              </div>
+              <div id="wc-p1-name-wrapper">
+                <label for="wc-p1-name" class="block text-xs text-slate-400 mb-1">Wildcard Player 1 Name</label>
+                <input id="wc-p1-name" type="text" placeholder="Player 1 Name"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label for="wc-p2-name" class="block text-xs text-slate-400 mb-1">Wildcard Player 2 Name</label>
+                <input id="wc-p2-name" type="text" required placeholder="Player 2 Name"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+              </div>
+              <div>
+                <label for="wc-team-name" class="block text-xs text-slate-400 mb-1">Team Name (Leave blank to auto-generate)</label>
+                <input id="wc-team-name" type="text" placeholder="Optional custom team name"
+                  class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+              </div>
+              <button type="submit" class="w-full py-2 rounded-lg bg-amber-600 hover:bg-amber-500 text-xs font-semibold text-white">
+                Add Wildcard Team
+              </button>
+            </form>
+          </div>
+
+          <!-- Unpaired Students Panel -->
+          <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <div class="flex items-center justify-between">
+              <div>
+                <h3 class="text-base font-bold text-white">Unpaired Students Pool</h3>
+                <p class="text-xs text-slate-400">Students with team_id = NULL awaiting team assignment</p>
+              </div>
+              <span id="unpaired-badge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-amber-500/15 text-amber-300"></span>
+            </div>
+            <div id="unpaired-students-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-80 overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+
+        <!-- Active Teams Management Table -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-base font-bold text-white">Active Teams Roster &amp; Eradication Controls</h3>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 uppercase">
+                  <th class="py-3 px-3">ID</th>
+                  <th class="py-3 px-3">Team Name</th>
+                  <th class="py-3 px-3">Class</th>
+                  <th class="py-3 px-3">Player 1</th>
+                  <th class="py-3 px-3">Player 2</th>
+                  <th class="py-3 px-3 text-right">Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-teams-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: Match Scoring & Fixtures -->
+      <div id="tab-matches" class="admin-tab-panel hidden space-y-6">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+          <!-- Score Submission Form -->
+          <div class="lg:col-span-5 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-base font-bold text-white">Record Match Score &amp; Winner</h3>
+            <p class="text-xs text-slate-400">Select a pending fixture, enter set/point scores, and declare the advancing team.</p>
+
+            <form id="match-result-form" class="space-y-4">
+              <div>
+                <label for="score-match-select" class="block text-xs text-slate-400 mb-1">Select Match</label>
+                <select id="score-match-select" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"></select>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label id="score-team1-label" for="score-team1-input" class="block text-xs text-slate-400 mb-1">Team 1 Score</label>
+                  <input id="score-team1-input" type="text" required placeholder="e.g. 21-15, 21-18"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+                </div>
+                <div>
+                  <label id="score-team2-label" for="score-team2-input" class="block text-xs text-slate-400 mb-1">Team 2 Score</label>
+                  <input id="score-team2-input" type="text" required placeholder="e.g. 15-21, 18-21"
+                    class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+                </div>
+              </div>
+
+              <div>
+                <label for="score-winner-select" class="block text-xs text-slate-400 mb-1">Winning Team</label>
+                <select id="score-winner-select" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white"></select>
+              </div>
+
+              <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">
+                Finalize Match Result
+              </button>
+            </form>
+          </div>
+
+          <!-- Matches Ledger -->
+          <div class="lg:col-span-7 bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+            <h3 class="text-base font-bold text-white">All Tournament Matches</h3>
+            <div id="admin-matches-list" class="space-y-3 max-h-[34rem] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: Student Records Editor -->
+      <div id="tab-students" class="admin-tab-panel hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-white">Registered Students Database</h3>
+              <p class="text-xs text-slate-400">Edit student details directly to resolve registration correction requests</p>
+            </div>
+            <input id="admin-student-search" type="text" placeholder="Filter by ID, Name, Class, or Roll..."
+              class="bg-slate-950 border border-slate-700 rounded-lg px-3.5 py-2 text-xs text-white w-full sm:w-72" />
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-800 text-slate-400 uppercase">
+                  <th class="py-3 px-3">Student ID</th>
+                  <th class="py-3 px-3">Name</th>
+                  <th class="py-3 px-3">Class</th>
+                  <th class="py-3 px-3">Roll</th>
+                  <th class="py-3 px-3">Mobile</th>
+                  <th class="py-3 px-3">Assigned Team</th>
+                  <th class="py-3 px-3 text-right">Edit</th>
+                </tr>
+              </thead>
+              <tbody id="admin-students-tbody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: Inquiries Queue -->
+      <div id="tab-inquiries" class="admin-tab-panel hidden space-y-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 space-y-4">
+          <h3 class="text-base font-bold text-white">Student Inquiries &amp; Correction Requests</h3>
+          <div id="admin-inquiries-list" class="space-y-4"></div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Edit Student Modal -->
+  <div id="edit-student-modal" class="hidden fixed inset-0 z-50 bg-black/75 flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-6 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Edit Student Record</h3>
+        <button id="close-edit-modal" type="button" class="text-slate-400 hover:text-white text-sm">Close</button>
+      </div>
+      <form id="edit-student-form" class="space-y-3">
+        <input id="edit-student-id" type="hidden" />
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Full Name</label>
+          <input id="edit-student-name" type="text" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Class</label>
+          <input id="edit-student-class" type="text" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Roll Number</label>
+          <input id="edit-student-roll" type="text" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        </div>
+        <div>
+          <label class="block text-xs text-slate-400 mb-1">Mobile Number</label>
+          <input id="edit-student-mobile" type="text" required class="w-full bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-xs text-white" />
+        </div>
+        <button type="submit" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">
+          Save Changes
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <script src="/admin.js"></script>
+</body>
+</html>
