@@ -1099,13 +1099,13 @@ app.post('/api/admin/generate-matches', requireAdminAuth, async (req, res) => {
         const t1 = shuffledTeams[i];
         const t2 = shuffledTeams[i + 1];
         const result = await client.query(
-          `
-          INSERT INTO matches (round_number, stage_type, team1_id, team2_id, status)
-          VALUES ($1, $2, $3, $4, 'PENDING')
-          RETUR id
-          `,
-          [targetRound, stageType, t1.id, t2.id]
-        );
+       `
+       INSERT INTO matches (round_number, stage_type, team1_id, team2_id, status)
+       VALUES ($1, $2, $3, $4, 'PENDING')
+       RETURNING id
+       `,
+       [targetRound, stageType, t1.id, t2.id]
+     );
 
         createdMatches.push({
           id: Number(result.rows[0].id),
